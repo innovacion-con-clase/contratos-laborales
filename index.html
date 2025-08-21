@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva de Contratos Laborales en Colombia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Corporate -->
+    <!-- Application Structure Plan: The SPA is designed with a user-centric, non-linear exploratory structure. A sticky top navigation bar allows users to jump to key thematic sections: "Fundamentos", "Tipos de Contrato", "Reforma Laboral", and "Casos Prácticos". This is more effective than a simple scroll, as users (e.g., an employee checking a specific contract type) can directly access relevant information. The "Tipos de Contrato" section uses a tabbed interface to separate content by "Forma" and "Duración", preventing information overload. The "Casos Prácticos" section is transformed into an interactive quiz to reinforce learning through active engagement. This structure prioritizes usability and targeted information retrieval over mirroring the original linear lesson plan. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: 3 Essential Elements -> Goal: Inform -> Viz/Method: Interactive HTML/CSS cards with a flip effect on hover -> Interaction: User hover -> Justification: More engaging and memorable than a static list, encourages exploration. -> Library/Method: CSS transforms, Vanilla JS for accessibility fallbacks if needed.
+        - Report Info: Comparing Contracts by Duration -> Goal: Compare -> Viz/Method: Horizontal Bar Chart -> Interaction: Visual comparison of key attributes like stability and flexibility. -> Justification: A chart provides an immediate, high-level comparison that is faster to process than reading text for each type. -> Library/Method: Chart.js (Canvas).
+        - Report Info: Case Studies -> Goal: Engage & Test Knowledge -> Viz/Method: Interactive quiz component -> Interaction: User selects an answer and receives immediate visual feedback (correct/incorrect). -> Justification: Active participation significantly improves learning retention compared to passively reading the answers. -> Library/Method: Vanilla JS.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF6;
+            color: #3C3633;
+        }
+        .nav-link {
+            transition: color 0.3s, border-color 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #739072;
+            border-bottom-color: #739072;
+        }
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab-btn.active {
+            background-color: #739072;
+            color: #FDFBF6;
+        }
+        .quiz-option:hover {
+            background-color: #E0A75E;
+            color: #3C3633;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .results-chart-container {
+             position: relative;
+             width: 100%;
+             max-width: 300px;
+             margin: 1rem auto;
+             height: 300px;
+        }
+        .pyramid-level {
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+        .pyramid-level-base {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-[#FDFBF6] shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-[#3C3633]">Contratos en Colombia</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#inicio" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Inicio</a>
+                <a href="#jerarquia" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Jerarquía Legal</a>
+                <a href="#fundamentos" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Fundamentos</a>
+                <a href="#tipos" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Tipos de Contrato</a>
+                <a href="#reforma" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Reforma Laboral</a>
+                <a href="#casos" class="nav-link text-gray-600 border-b-2 border-transparent pb-1">Casos Prácticos</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <span class="text-3xl">☰</span>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#inicio" class="block py-2 text-gray-600">Inicio</a>
+            <a href="#jerarquia" class="block py-2 text-gray-600">Jerarquía Legal</a>
+            <a href="#fundamentos" class="block py-2 text-gray-600">Fundamentos</a>
+            <a href="#tipos" class="block py-2 text-gray-600">Tipos de Contrato</a>
+            <a href="#reforma" class="block py-2 text-gray-600">Reforma Laboral</a>
+            <a href="#casos" class="block py-2 text-gray-600">Casos Prácticos</a>
+        </div>
+    </header>
+
+    <main>
+        <section id="inicio" class="py-20 md:py-28 bg-[#739072]">
+            <div class="container mx-auto px-6 text-center text-white">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Guía Interactiva de Contratos Laborales en Colombia</h1>
+                <p class="text-lg md:text-xl mb-8">Fundación Universitaria Comfamiliar</p>
+                <div class="text-md md:text-lg text-gray-200">
+                    <p><strong>Asignatura:</strong> Administración de Salarios</p>
+                    <p><strong>Docente:</strong> Wilson Pareja Castaño</p>
+                    <p>Agosto de 2025</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="jerarquia" class="py-16 md:py-24">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-[#739072]">Jerarquía de las Leyes Laborales</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-700 mb-12">
+                    En Colombia, las normas laborales se organizan en una jerarquía donde ninguna norma inferior puede contradecir a una superior. Esta estructura garantiza la protección de los derechos de los trabajadores.
+                </p>
+                <div class="max-w-md mx-auto space-y-1">
+                    <div class="bg-[#739072] text-white font-bold text-center py-4 rounded-t-lg w-1/3 mx-auto">Constitución Política</div>
+                    <div class="bg-[#8aab89] text-white font-bold text-center py-4 w-1/2 mx-auto">Leyes y Códigos</div>
+                    <div class="bg-[#a1c0a0] text-white font-bold text-center py-4 w-2/3 mx-auto">Decretos</div>
+                    <div class="bg-[#b8d5b7] text-[#3C3633] font-bold text-center py-4 w-5/6 mx-auto">Convención Colectiva</div>
+                    <div class="bg-[#cfe9ce] text-[#3C3633] font-bold text-center py-4 w-full mx-auto">Reglamento Interno (RIT)</div>
+                    <div class="bg-[#e6f4e6] text-[#3C3633] font-bold text-center py-4 rounded-b-lg w-full mx-auto">Contrato de Trabajo</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="fundamentos" class="py-16 md:py-24 bg-[#E0A75E]/10">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-[#739072]">Fundamentos del Contrato Laboral</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-700 mb-12">
+                    Un contrato de trabajo es un acuerdo donde un trabajador presta un servicio personal bajo la subordinación de un empleador a cambio de un salario. Para que exista, sin importar el nombre que se le dé, debe cumplir con tres elementos esenciales.
+                </p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="card bg-white p-8 rounded-lg shadow-lg border border-gray-200">
+                        <div class="text-4xl mb-4">✍️</div>
+                        <h3 class="text-xl font-bold mb-2">Prestación Personal</h3>
+                        <p class="text-gray-600">El trabajador debe realizar la labor por sí mismo. No puede delegar su trabajo en otra persona.</p>
+                    </div>
+                    <div class="card bg-white p-8 rounded-lg shadow-lg border border-gray-200">
+                        <div class="text-4xl mb-4">⚖️</div>
+                        <h3 class="text-xl font-bold mb-2">Subordinación</h3>
+                        <p class="text-gray-600">El empleador puede dar órdenes sobre el modo, tiempo y cantidad de trabajo. Es el elemento clave que lo diferencia de otros contratos.</p>
+                    </div>
+                    <div class="card bg-white p-8 rounded-lg shadow-lg border border-gray-200">
+                        <div class="text-4xl mb-4">💰</div>
+                        <h3 class="text-xl font-bold mb-2">Salario</h3>
+                        <p class="text-gray-600">Es la remuneración que el trabajador recibe por el servicio prestado. Es la contraprestación económica del trabajo.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tipos" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-4 text-[#739072]">Explora los Tipos de Contrato</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-700 mb-12 text-center">
+                    Los contratos laborales se clasifican principalmente según su forma (cómo se acuerdan) y su duración (cuánto tiempo duran). Selecciona una categoría para ver los detalles.
+                </p>
+                <div class="flex justify-center mb-8 space-x-4">
+                    <button id="tab-forma" class="tab-btn px-6 py-3 font-semibold rounded-full transition-colors duration-300">Según su Forma</button>
+                    <button id="tab-duracion" class="tab-btn active px-6 py-3 font-semibold rounded-full transition-colors duration-300">Según su Duración</button>
+                </div>
+
+                <div id="content-forma" class="hidden">
+                    <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                        <div class="bg-white p-8 rounded-lg shadow-md border border-gray-200">
+                            <h3 class="text-2xl font-bold mb-3">Contrato Verbal</h3>
+                            <p class="text-gray-600">Es un acuerdo de palabra. Tiene plena validez legal, pero probar sus condiciones puede ser difícil. Se deben acordar como mínimo el tipo de trabajo, el lugar, el salario y la forma de pago.</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-lg shadow-md border border-gray-200">
+                            <h3 class="text-2xl font-bold mb-3">Contrato Escrito</h3>
+                            <p class="text-gray-600">Se plasma en un documento firmado por ambas partes. Ofrece mayor seguridad y claridad sobre las condiciones, derechos y deberes de la relación laboral.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="content-duracion">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                        <div class="card bg-white p-6 rounded-lg border border-gray-200 text-center">
+                            <h4 class="font-bold text-lg">Término Indefinido</h4>
+                            <p class="text-sm text-gray-600 mt-1">Sin fecha de fin. La regla general.</p>
+                        </div>
+                        <div class="card bg-white p-6 rounded-lg border border-gray-200 text-center">
+                            <h4 class="font-bold text-lg">Término Fijo</h4>
+                            <p class="text-sm text-gray-600 mt-1">Con fecha de fin. Máx. 4 años (total).</p>
+                        </div>
+                        <div class="card bg-white p-6 rounded-lg border border-gray-200 text-center">
+                            <h4 class="font-bold text-lg">Obra o Labor</h4>
+                            <p class="text-sm text-gray-600 mt-1">Dura lo que dure un proyecto específico.</p>
+                        </div>
+                        <div class="card bg-white p-6 rounded-lg border border-gray-200 text-center">
+                            <h4 class="font-bold text-lg">Ocasional</h4>
+                            <p class="text-sm text-gray-600 mt-1">Corta duración, máx. 1 mes.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg border border-gray-200">
+                         <h3 class="text-2xl font-bold text-center mb-6">Comparativa de Contratos por Duración</h3>
+                        <div class="chart-container">
+                            <canvas id="contractsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="reforma" class="py-16 md:py-24 bg-[#E0A75E]/10">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-4 text-[#739072]">Puntos Clave de la Reforma Laboral (Ley 2466 de 2025)</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-700 mb-12 text-center">
+                    La reforma laboral introduce cambios significativos para fomentar la estabilidad en el empleo. Aquí se detallan las nuevas reglas para los contratos a término fijo y otras modalidades.
+                </p>
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                        <h3 class="font-bold text-xl mb-3">Nuevas Reglas para Contratos a Término Fijo</h3>
+                        <div class="space-y-4 text-gray-600">
+                            <p><strong class="text-[#3C3633]">Duración Máxima Total de 4 Años:</strong> La duración de un contrato a término fijo, incluyendo todas sus prórrogas, no puede exceder los cuatro años. Si se supera este límite, el contrato se considerará a término indefinido desde su inicio.</p>
+                            <div>
+                                <strong class="text-[#3C3633]">Tipos de Prórrogas:</strong>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li><strong>Pactada:</strong> Para contratos iniciales de menos de 1 año, las partes pueden acordar múltiples prórrogas. Sin embargo, a partir de la quinta prórroga, el término de renovación debe ser de al menos un año, siempre respetando el tope total de 4 años.</li>
+                                    <li><strong>Automática:</strong> Si no hay preaviso de terminación 30 días antes del vencimiento, el contrato se renueva por un periodo igual al inicial. Para contratos de menos de un año, la cuarta prórroga automática será obligatoriamente de un año.</li>
+                                </ul>
+                            </div>
+                            <p><strong class="text-[#3C3633]">Formalidad y Condiciones:</strong> Ya no se requiere justificar una "necesidad temporal" para usar este contrato, pero siempre debe ser por escrito. El incumplimiento de las reglas de duración o formalidad lo convierte en indefinido.</p>
+                        </div>
+                    </div>
+                     <div class="grid md:grid-cols-2 gap-6">
+                        <div class="card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                            <h3 class="font-bold text-lg">Contrato por Obra o Labor</h3>
+                            <p class="text-gray-600 mt-1">Debe ser por escrito y detallar claramente la obra específica. Si el trabajador continúa después de finalizada la obra sin un nuevo contrato, se convierte en indefinido.</p>
+                        </div>
+                        <div class="card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                            <h3 class="font-bold text-lg">Contrato de Aprendizaje es Laboral</h3>
+                            <p class="text-gray-600 mt-1">Se reconoce como un contrato de trabajo formal a término fijo, garantizando al aprendiz el pago de todas las prestaciones sociales y la afiliación completa a seguridad social.</p>
+                        </div>
+                    </div>
+                    <div class="card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                        <h3 class="font-bold text-lg">Nuevas Jornadas y Recargos</h3>
+                        <p class="text-gray-600 mt-1">La jornada nocturna ahora inicia a las 6:00 p.m. El pago por trabajar en domingos y festivos aumenta de forma gradual: a partir de julio de 2025 sube al 80% y seguirá incrementándose en años posteriores hasta alcanzar el 100% de recargo.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="casos" class="py-16 md:py-24">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-[#739072]">Pon a Prueba tu Conocimiento</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-700 mb-12">
+                    Analiza los siguientes escenarios y elige el tipo de contrato más adecuado. Esta es una excelente forma de verificar si has comprendido las diferencias clave entre ellos.
+                </p>
+                <div id="quiz-container" class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg border border-gray-200">
+                    <div id="quiz-content">
+                        <p id="quiz-question" class="text-xl font-semibold mb-6"></p>
+                        <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        <div id="quiz-feedback" class="mt-6 text-lg font-semibold"></div>
+                    </div>
+                    <div id="quiz-results" class="hidden">
+                        <h3 class="text-2xl font-bold mb-4">Resultados Finales</h3>
+                        <div class="results-chart-container">
+                            <canvas id="resultsChart"></canvas>
+                        </div>
+                    </div>
+                    <button id="quiz-next" class="mt-6 px-8 py-3 bg-[#739072] text-white font-bold rounded-full hover:bg-[#5c735b] transition-colors duration-300 hidden">Siguiente Pregunta</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-[#3C3633] text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>Guía Interactiva de Contratos Laborales en Colombia.</p>
+            <p class="text-sm text-gray-400 mt-2">Este contenido es para fines educativos e informativos.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const navLinks = document.querySelectorAll('header a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            const tabForma = document.getElementById('tab-forma');
+            const tabDuracion = document.getElementById('tab-duracion');
+            const contentForma = document.getElementById('content-forma');
+            const contentDuracion = document.getElementById('content-duracion');
+
+            function switchTab(activeTab) {
+                if (activeTab === 'forma') {
+                    tabForma.classList.add('active');
+                    tabDuracion.classList.remove('active');
+                    contentForma.classList.remove('hidden');
+                    contentDuracion.classList.add('hidden');
+                } else {
+                    tabDuracion.classList.add('active');
+                    tabForma.classList.remove('active');
+                    contentDuracion.classList.remove('hidden');
+                    contentForma.classList.add('hidden');
+                }
+            }
+
+            tabForma.addEventListener('click', () => switchTab('forma'));
+            tabDuracion.addEventListener('click', () => switchTab('duracion'));
+
+            const ctx = document.getElementById('contractsChart').getContext('2d');
+            const contractsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['T. Indefinido', 'T. Fijo', 'Obra o Labor', 'Ocasional'],
+                    datasets: [{
+                        label: 'Nivel de Estabilidad',
+                        data: [10, 7, 4, 2],
+                        backgroundColor: '#739072',
+                        borderColor: '#5c735b',
+                        borderWidth: 1
+                    }, {
+                        label: 'Flexibilidad para el Empleador',
+                        data: [3, 6, 9, 10],
+                        backgroundColor: '#E0A75E',
+                        borderColor: '#b8864b',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 10,
+                            title: {
+                                display: true,
+                                text: 'Puntuación (1-10)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Estabilidad vs. Flexibilidad',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += context.parsed.x;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const quizData = [
+                {
+                    question: "Una empresa de software necesita un desarrollador para un proyecto que durará aproximadamente 8 meses.",
+                    options: ["Término Indefinido", "Obra o Labor", "Término Fijo", "Ocasional"],
+                    answer: "Obra o Labor"
+                },
+                {
+                    question: "Un restaurante contrata a un nuevo chef para su planta de personal permanente.",
+                    options: ["Obra o Labor", "Término Fijo", "Término Indefinido", "Verbal"],
+                    answer: "Término Indefinido"
+                },
+                {
+                    question: "Una tienda de ropa contrata 3 personas de apoyo extra solo para la temporada de diciembre (1 mes).",
+                    options: ["Término Indefinido", "Obra o Labor", "Término Fijo (inferior a 1 año)", "Ambos T. Fijo y Ocasional son posibles"],
+                    answer: "Ambos T. Fijo y Ocasional son posibles"
+                }
+            ];
+
+            let currentQuestionIndex = 0;
+            let userScore = 0;
+            let resultsChartInstance = null;
+            
+            const quizContentEl = document.getElementById('quiz-content');
+            const quizResultsEl = document.getElementById('quiz-results');
+            const questionEl = document.getElementById('quiz-question');
+            const optionsEl = document.getElementById('quiz-options');
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const nextButton = document.getElementById('quiz-next');
+
+            function loadQuiz() {
+                userScore = 0;
+                if (resultsChartInstance) {
+                    resultsChartInstance.destroy();
+                }
+                quizContentEl.classList.remove('hidden');
+                quizResultsEl.classList.add('hidden');
+                
+                showQuestion();
+            }
+            
+            function showQuestion() {
+                feedbackEl.textContent = '';
+                nextButton.textContent = 'Siguiente Pregunta';
+                nextButton.classList.add('hidden');
+                optionsEl.innerHTML = '';
+
+                const currentQuestion = quizData[currentQuestionIndex];
+                questionEl.textContent = currentQuestion.question;
+                
+                currentQuestion.options.forEach(optionText => {
+                    const button = document.createElement('button');
+                    button.textContent = optionText;
+                    button.classList.add('quiz-option', 'w-full', 'p-4', 'border', 'rounded-lg', 'font-semibold', 'transition-colors', 'duration-200');
+                    button.addEventListener('click', selectAnswer);
+                    optionsEl.appendChild(button);
+                });
+            }
+
+            function selectAnswer(e) {
+                const selectedButton = e.target;
+                const answer = quizData[currentQuestionIndex].answer;
+
+                Array.from(optionsEl.children).forEach(button => {
+                    button.disabled = true;
+                    if (button.textContent === answer) {
+                        button.classList.add('bg-green-500', 'text-white');
+                    }
+                });
+
+                if (selectedButton.textContent === answer) {
+                    feedbackEl.textContent = '¡Correcto!';
+                    feedbackEl.style.color = 'green';
+                    userScore++;
+                } else {
+                    feedbackEl.textContent = `Incorrecto. La respuesta correcta es: ${answer}`;
+                    feedbackEl.style.color = 'red';
+                    selectedButton.classList.add('bg-red-500', 'text-white');
+                }
+                
+                nextButton.classList.remove('hidden');
+                if (currentQuestionIndex >= quizData.length -1) {
+                    nextButton.textContent = 'Ver Resultados';
+                }
+            }
+            
+            function showResults() {
+                quizContentEl.classList.add('hidden');
+                quizResultsEl.classList.remove('hidden');
+                
+                const resultsCtx = document.getElementById('resultsChart').getContext('2d');
+                resultsChartInstance = new Chart(resultsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Correctas', 'Incorrectas'],
+                        datasets: [{
+                            data: [userScore, quizData.length - userScore],
+                            backgroundColor: ['#739072', '#E0A75E'],
+                            borderColor: ['#FDFBF6'],
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                           legend: {
+                                position: 'bottom',
+                           },
+                           title: {
+                                display: true,
+                                text: 'Tu Desempeño'
+                           }
+                        }
+                    }
+                });
+
+                nextButton.textContent = 'Reiniciar';
+            }
+
+            nextButton.addEventListener('click', () => {
+                if (nextButton.textContent === 'Reiniciar') {
+                    currentQuestionIndex = 0;
+                    loadQuiz();
+                    return;
+                }
+
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            });
+
+            loadQuiz();
+        });
+    </script>
+</body>
+</html>
